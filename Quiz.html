@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Modernização da Agricultura</title>
+    <!-- Carregando Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container" class="w-full max-w-3xl bg-white p-8 md:p-10 rounded-2xl shadow-xl transition-all duration-500">
+        
+        <!-- Título do Quiz -->
+        <h1 class="text-3xl md:text-4xl font-bold text-blue-700 mb-6 text-center">
+            Quiz: A Difusão do Modelo Euro-Americano de Agricultura
+        </h1>
+        <p id="progress-text" class="text-sm text-gray-500 mb-6 text-center">
+            Questão 1 de 10
+        </p>
+
+        <!-- Área de Questões (visível durante o quiz) -->
+        <div id="question-area">
+            <h2 id="question-text" class="text-xl font-semibold text-gray-800 mb-6"></h2>
+            
+            <div id="options-container" class="space-y-4">
+                <!-- As opções de resposta serão injetadas aqui pelo JavaScript -->
+            </div>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button id="next-btn" onclick="nextQuestion()" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md disabled:opacity-50" disabled>
+                    Próxima Questão →
+                </button>
+            </div>
+        </div>
+
+        <!-- Área de Resultados (visível no final do quiz) -->
+        <div id="results-area" class="text-center hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Concluído!</h2>
+            <p id="score-text" class="text-5xl font-extrabold text-green-600 mb-6"></p>
+            <p class="text-lg text-gray-600 mb-8">Parabéns! Você concluiu a verificação de conhecimento sobre o capítulo.</p>
+            
+            <button onclick="restartQuiz()" class="bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 transition duration-300 shadow-lg">
+                Refazer Quiz
+            </button>
+        </div>
+
+        <!-- Área de Mensagens (para feedback instantâneo) -->
+        <div id="feedback-message" class="mt-4 text-center p-3 rounded-lg hidden"></div>
+
+    </div>
+
+    <script>
+        // Dados das 10 perguntas do quiz
+        const quizData = [
+            {
+                question: "1. De acordo com o texto, qual é a principal diferença entre a modernização agrícola japonesa e a da Revolução Verde em outros países asiáticos?",
+                options: [
+                    "A Revolução Verde focou em tecnologias adaptadas às pequenas propriedades, enquanto o Japão importou máquinas em larga escala.",
+                    "O Japão priorizou o aumento da produtividade do trabalho, e a Revolução Verde, o aumento do rendimento da terra.",
+                    "A modernização japonesa preservou o nível de emprego e as relações comunitárias, enquanto a Revolução Verde causou desemprego e êxodo rural.",
+                    "A Revolução Verde não teve nenhum impacto ambiental, e a modernização japonesa causou a degradação do solo."
+                ],
+                correctAnswerIndex: 2
+            },
+            {
+                question: "2. Qual foi uma das principais consequências da aceleração da modernização poupadora de trabalho no campo brasileiro a partir dos anos 60?",
+                options: [
+                    "O fortalecimento das relações paternalistas entre fazendeiros e trabalhadores residentes.",
+                    "A valorização do trabalho do 'bóia-fria' e a oferta de melhores salários e condições.",
+                    "A criação de um vasto contingente de trabalhadores volantes ('bóias-frias') e o aumento do êxodo rural.",
+                    "A diversificação da agricultura com um foco maior na produção de alimentos para o mercado interno."
+                ],
+                correctAnswerIndex: 2
+            },
+            {
+                question: "3. No Brasil, como a 'Lei de Terras' de 1850 contribuiu para a concentração fundiária?",
+                options: [
+                    "Ela facilitou o acesso à terra para imigrantes e pequenos produtores.",
+                    "Ela obrigou os grandes proprietários a ceder parte de suas terras aos trabalhadores rurais.",
+                    "Ela instituiu a escravidão disfarçada no sistema de parceria.",
+                    "Ela estabeleceu que as terras devolutas só poderiam ser adquiridas mediante pagamento, impedindo a livre apropriação."
+                ],
+                correctAnswerIndex: 3
+            },
+            {
+                question: "4. Qual das seguintes opções descreve uma das características marcantes do sistema feudal, mantida no Japão durante sua modernização, em contraste com o sistema capitalista?",
+                options: [
+                    "A priorização do aumento da produtividade do trabalho sobre o rendimento da terra.",
+                    "O controle de grandes latifúndios por poucas elites agrárias.",
+                    "A ausência de inovações institucionais de pesquisa agrícola.",
+                    "A manutenção de um vínculo pessoal entre classes dominantes e dominadas, garantindo direitos e deveres recíprocos."
+                ],
+                correctAnswerIndex: 3
+            },
+            {
+                question: "5. Qual foi um dos impactos ambientais mais graves da transposição de técnicas de preparo de solo de clima frio para as regiões tropicais, conforme descrito no texto?",
+                options: [
+                    "Aumento da temperatura do solo e aceleração da sua microvida.",
+                    "O crescimento de pragas resistentes a agrotóxicos.",
+                    "A erosão alarmante dos solos agrícolas e o assoreamento de rios.",
+                    "A redução da produtividade das lavouras de monocultura."
+                ],
+                correctAnswerIndex: 2
+            },
+            {
+                question: "6. Qual é a principal diferença entre a pesquisa 'convencional' e a pesquisa 'revolucionária' da EMBRAPA, conforme o texto?",
+                options: [
+                    "A pesquisa 'convencional' busca reduzir o consumo de insumos, enquanto a 'revolucionária' busca aumentar a produtividade.",
+                    "A pesquisa 'convencional' se concentra em poucos produtos, e a 'revolucionária' em muitas culturas.",
+                    "A pesquisa 'convencional' segue a lógica da Revolução Verde (pacote tecnológico), e a 'revolucionária' implica a mudança radical do sistema de produção (monocultura para sistemas complexos).",
+                    "A pesquisa 'convencional' visa à produção em larga escala, e a 'revolucionária', à produção para os pequenos produtores."
+                ],
+                correctAnswerIndex: 2
+            },
+            {
+                question: "7. Segundo o texto, qual é a principal motivação para a mecanização 'poupadora de trabalho' em países com abundante oferta de mão de obra?",
+                options: [
+                    "A necessidade de intensificar a utilização da terra e aumentar a produtividade do trabalho.",
+                    "A maior rentabilidade do cultivo de exportação em detrimento da produção de alimentos.",
+                    "O desejo de aumentar a solidariedade comunitária entre as elites agrárias e os camponeses.",
+                    "As dificuldades de organização e controle do processo de trabalho, principalmente com a mão de obra assalariada."
+                ],
+                correctAnswerIndex: 3
+            },
+            {
+                question: "8. Qual das seguintes afirmações sobre o modelo de modernização agrícola no Brasil é verdadeira, conforme o texto?",
+                options: [
+                    "O Brasil seguiu a mesma lógica da modernização japonesa, com foco na tecnologia 'desincorporada'.",
+                    "As elites agrárias brasileiras tinham um forte compromisso social com a massa da população.",
+                    "A estrutura agrária brasileira é historicamente marcada pela pequena propriedade e pela diversificação de culturas.",
+                    "O Estado brasileiro apoiou a modernização agrícola com políticas de crédito e pesquisa que se alinhavam aos interesses dos grandes proprietários."
+                ],
+                correctAnswerIndex: 3
+            },
+            {
+                question: "9. De acordo com o texto, por que a monocultura nas regiões tropicais é particularmente dependente de um controle químico rigoroso?",
+                options: [
+                    "Porque o calor do clima tropical impede a reprodução de predadores naturais.",
+                    "Porque a falta de diversidade biológica impede o controle natural de pragas e doenças.",
+                    "Porque o solo tropical não possui os nutrientes necessários para as culturas de exportação.",
+                    "Porque as estações chuvosas causam um aumento na quantidade de pragas."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "10. Qual dos seguintes fatores é considerado uma 'restrição' para a mudança do modelo agrícola atual para um mais sustentável, de acordo com o texto?",
+                options: [
+                    "O aumento da consciência ecológica na opinião pública.",
+                    "A capacidade de absorver e desenvolver tecnologias a partir da experiência de produção ('learning by doing').",
+                    "A falta de capacidade científica e tecnológica interna para modernizar a agricultura.",
+                    "Os interesses do complexo agroindustrial estabelecido e as restrições comerciais e de gestão."
+                ],
+                correctAnswerIndex: 3
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answeredCurrentQuestion = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressText = document.getElementById('progress-text');
+        const questionArea = document.getElementById('question-area');
+        const resultsArea = document.getElementById('results-area');
+        const scoreText = document.getElementById('score-text');
+        const feedbackMessage = document.getElementById('feedback-message');
+
+        // Função principal para carregar a questão atual
+        function loadQuestion() {
+            if (currentQuestionIndex < quizData.length) {
+                const currentQuestion = quizData[currentQuestionIndex];
+                questionText.textContent = currentQuestion.question;
+                optionsContainer.innerHTML = ''; // Limpa as opções anteriores
+                
+                // Atualiza o texto de progresso
+                progressText.textContent = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+
+                // Injeta as novas opções
+                currentQuestion.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.className = 'w-full text-left p-4 rounded-lg border border-gray-300 bg-gray-50 hover:bg-blue-100 transition duration-150 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm';
+                    button.onclick = () => selectAnswer(button, index);
+                    optionsContainer.appendChild(button);
+                });
+
+                // Reseta o estado da navegação
+                nextBtn.disabled = true;
+                answeredCurrentQuestion = false;
+                feedbackMessage.classList.add('hidden');
+                feedbackMessage.classList.remove('bg-green-100', 'bg-red-100', 'text-green-800', 'text-red-800');
+                
+                // Configura o texto do botão "Próxima Questão"
+                if (currentQuestionIndex === quizData.length - 1) {
+                    nextBtn.textContent = 'Ver Resultado →';
+                } else {
+                    nextBtn.textContent = 'Próxima Questão →';
+                }
+            } else {
+                showResults();
+            }
+        }
+
+        // Função para lidar com a seleção de resposta
+        function selectAnswer(selectedButton, selectedIndex) {
+            if (answeredCurrentQuestion) return; // Impede múltiplas seleções
+            answeredCurrentQuestion = true;
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQuestion.correctAnswerIndex;
+            
+            // Desabilita todos os botões após a seleção
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+            });
+
+            // Aplica estilos de feedback
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.remove('bg-gray-50', 'hover:bg-blue-100');
+                selectedButton.classList.add('bg-green-500', 'text-white', 'border-green-600');
+                showFeedback(true);
+            } else {
+                selectedButton.classList.remove('bg-gray-50', 'hover:bg-blue-100');
+                selectedButton.classList.add('bg-red-500', 'text-white', 'border-red-600');
+                
+                // Destaca a resposta correta
+                optionsContainer.children[currentQuestion.correctAnswerIndex].classList.remove('bg-gray-50', 'hover:bg-blue-100', 'border-gray-300');
+                optionsContainer.children[currentQuestion.correctAnswerIndex].classList.add('bg-green-200', 'border-green-400', 'font-bold');
+                showFeedback(false);
+            }
+
+            nextBtn.disabled = false;
+        }
+
+        // Função para mostrar feedback
+        function showFeedback(isCorrect) {
+            feedbackMessage.textContent = isCorrect ? "Resposta Correta! ✅" : "Resposta Incorreta. ❌";
+            feedbackMessage.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackMessage.classList.add('bg-green-100', 'text-green-800');
+            } else {
+                feedbackMessage.classList.add('bg-red-100', 'text-red-800');
+            }
+        }
+
+        // Função para avançar para a próxima questão
+        function nextQuestion() {
+            if (nextBtn.disabled) return;
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        // Função para mostrar a tela de resultados
+        function showResults() {
+            questionArea.classList.add('hidden');
+            resultsArea.classList.remove('hidden');
+            
+            const percentage = (score / quizData.length) * 100;
+            const message = `Você acertou ${score} de ${quizData.length} questões!`;
+
+            scoreText.textContent = `${percentage.toFixed(0)}%`;
+            scoreText.style.color = percentage >= 80 ? '#10B981' : (percentage >= 50 ? '#F59E0B' : '#EF4444'); // Cores de feedback
+
+            // Atualiza o texto de progresso para a mensagem final
+            progressText.textContent = message;
+        }
+
+        // Função para reiniciar o quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsArea.classList.add('hidden');
+            questionArea.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Inicia o quiz ao carregar o script
+        loadQuestion();
+    </script>
+
+</body>
+</html>
